@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${PROJECT_NAME}</title>
+</head>
+<body>
+  <!-- print() goes to the browser's console. -->
+  <script src="loader.js"></script>
+  <script>
+    Wtk.run("${PROJECT_NAME}.wasm");
+  </script>
+</body>
+</html>

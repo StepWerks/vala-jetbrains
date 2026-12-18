@@ -31,7 +31,7 @@ public class ValaNonJavaMesonProjectWizard implements DirectoryProjectGenerator<
 
     @Override
     public @NotNull @NlsContexts.Label String getName() {
-        return "Vala meson project";
+        return "WTK project";
     }
 
     @Override
@@ -49,7 +49,7 @@ public class ValaNonJavaMesonProjectWizard implements DirectoryProjectGenerator<
         WriteCommandAction.runWriteCommandAction(project, () -> {
             try {
                 ValaProjectCreationUtil creationUtil = ValaProjectCreationUtil.getInstance();
-                creationUtil.setupNewMesonProject(virtualFile, project, module);
+                creationUtil.setupNewProject(virtualFile, project, module);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }

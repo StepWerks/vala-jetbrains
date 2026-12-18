@@ -1,0 +1,38 @@
+project('${PROJECT_NAME}', 'c', 'vala', meson_version: '>= 1.3.0')
+
+is_wasm = host_machine.cpu_family() == 'wasm32'
+wtk = dependency('wtk', required: is_wasm)
+if not wtk.found()
+  # Set up without one of WTK's scripts, as IDEs do: a native program.
+  prefix = import('fs').expanduser('~/.local')
+  wtk = declare_dependency(
+    compile_args: '-I' + prefix / 'include/wtk',
+    link_args: ['-L' + prefix / 'lib/wtk/native', '-lwtk-native', '-lm', '-lpthread'],
+  )
+endif
+
+program = executable('${PROJECT_NAME}', 'src/Main.vala',
+  name_suffix: is_wasm ? 'wasm' : [],
+  dependencies: wtk,
+  vala_args: ['--pkg', 'gio-2.0'],
+)
+
+if is_wasm
+  fs = import('fs')
+  wtk_tool = find_program(wtk.get_variable('tool'), native: true)
+
+  # Opens the page in the browser.
+  run_target('run',
+    command: [wtk_tool, 'open', meson.current_build_dir()],
+    depends: [
+      program,
+      fs.copyfile('index.html'),
+      fs.copyfile(wtk.get_variable('loader'), 'loader.js'),
+    ],
+  )
+
+  test('${PROJECT_NAME}', wtk_tool,
+    args: ['run', program.full_path()],
+    depends: program,
+  )
+endif

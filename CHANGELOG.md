@@ -4,6 +4,30 @@
 
 ## [Unreleased]
 
+## [0.1.2]
+
+### Fixed
+
+- Projects get a run configuration when they are created or first opened
+
+## [0.1.1]
+
+### Changed
+
+- Running a program opens it in the browser by default, if it has a page
+
+## [0.1.0]
+
+The first version as a plugin for WTK.
+
+### Added
+
+- Added the `wtk` commands as actions and run configurations
+- Added a template for WTK projects, in place of the ones for other Vala projects
+- Programs are found without settings, and the language server finds the installed WTK
+- Warnings about custom attributes are hidden, which can be turned off
+- Settings apply without a restart, and each project has a language server of its own
+
 ### Added
 
 - Added Find Usages, Go to Declaration, and Rename for simple elements in the current file

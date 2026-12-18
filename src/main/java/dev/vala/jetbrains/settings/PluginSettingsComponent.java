@@ -1,7 +1,6 @@
 package dev.vala.jetbrains.settings;
 
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
-import com.intellij.openapi.project.ProjectManager;
 import com.intellij.openapi.ui.TextFieldWithBrowseButton;
 import com.intellij.ui.TitledSeparator;
 import com.intellij.ui.components.JBCheckBox;
@@ -22,7 +21,9 @@ public class PluginSettingsComponent {
 
     private final JPanel mainPanel;
     private final TextFieldWithBrowseButton languageServerPathTextField;
-    JBLabel languageServerPathLabel = new JBLabel("Language Server Path:");
+    JBLabel languageServerPathLabel = new JBLabel("Language server:");
+    private final TextFieldWithBrowseButton wtkPathTextField = createPathField();
+    private final JBCheckBox hideUnknownAttributesCheckBox = new JBCheckBox("Hide warnings about custom attributes, such as [Outlet]");
     private final JBCheckBox codeFoldingCheckBox = new JBCheckBox(
         "Enable code folding",
         PluginSettings.isCodeFoldingEnabled()
@@ -35,7 +36,7 @@ public class PluginSettingsComponent {
      * Initializes the text field for the language server path and sets up the main panel.
      */
     public PluginSettingsComponent() {
-        languageServerPathTextField = setupLanguageServerPathTextField();
+        languageServerPathTextField = createPathField();
         mainPanel = setupMainPanel();
     }
 
@@ -48,36 +49,20 @@ public class PluginSettingsComponent {
      */
     public JPanel setupMainPanel() {
         return FormBuilder.createFormBuilder()
-            .addComponent(new TitledSeparator("LSP Settings"), 1)
+            .addComponent(new TitledSeparator("Programs"), 1)
+            .addLabeledComponent("wtk command:", wtkPathTextField, 1, false)
             .addLabeledComponent(languageServerPathLabel, languageServerPathTextField, 1, false)
+            .addTooltip("Leave these empty to use the ones on the PATH or in the usual places.")
             .addComponent(new TitledSeparator("Editor"), 12)
             .addComponent(codeFoldingCheckBox, 1)
+            .addComponent(hideUnknownAttributesCheckBox, 1)
             .addComponentFillVertically(new JPanel(), 0)
             .getPanel();
     }
 
-    /**
-     * Sets up the text field for the language server path with a browse button.
-     * <br/>
-     * The text field is initialized with the current language server path from the plugin settings.
-     * <br/>
-     * A file chooser is added to allow users to select the language server executable.
-     *
-     * @return a TextFieldWithBrowseButton for selecting the language server path
-     */
-    public TextFieldWithBrowseButton setupLanguageServerPathTextField() {
+    private static TextFieldWithBrowseButton createPathField() {
         TextFieldWithBrowseButton textField = new TextFieldWithBrowseButton();
-
-        textField.setText(PluginSettings.getInstance().getState().lspServerPath);
-
-        textField.addBrowseFolderListener(
-            ProjectManager.getInstance().getDefaultProject(),
-            FileChooserDescriptorFactory.singleFile().withFileFilter(
-                file -> file.exists() &&
-                    file.getNameWithoutExtension().equals("vala-language-server")
-            )
-        );
-
+        textField.addBrowseFolderListener(null, FileChooserDescriptorFactory.singleFile());
         return textField;
     }
 
@@ -107,7 +92,7 @@ public class PluginSettingsComponent {
     @NotNull
     public String getLanguageServerPath() {
 
-        return languageServerPathTextField.getText();
+        return languageServerPathTextField.getText().trim();
     }
 
     /**
@@ -133,5 +118,22 @@ public class PluginSettingsComponent {
      */
     public void setCodeFoldingEnabled(boolean enabled) {
         codeFoldingCheckBox.setSelected(enabled);
+    }
+
+    @NotNull
+    public String getWtkPath() {
+        return wtkPathTextField.getText().trim();
+    }
+
+    public void setWtkPath(@NotNull String path) {
+        wtkPathTextField.setText(path);
+    }
+
+    public boolean isHideUnknownAttributes() {
+        return hideUnknownAttributesCheckBox.isSelected();
+    }
+
+    public void setHideUnknownAttributes(boolean hide) {
+        hideUnknownAttributesCheckBox.setSelected(hide);
     }
 }

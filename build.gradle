@@ -40,8 +40,14 @@ dependencies {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        // Any JDK from 21 on will do, such as the one within the IDE: see docs/Development.md
+        languageVersion = JavaLanguageVersion.of(providers.gradleProperty('javaVersion').get())
     }
+}
+
+// The IDEs this supports run on Java 21
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
 }
 
 def projectRoot = 'dev/vala/jetbrains'
@@ -86,7 +92,6 @@ intellijPlatform {
         // https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginConfiguration-vendor
         vendor {
             name = providers.gradleProperty('vendorName').get()
-            email = providers.gradleProperty('vendorEmail').get()
             url = providers.gradleProperty('vendorUrl').get()
         }
     }

@@ -4,7 +4,6 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
-import dev.vala.jetbrains.lsp.DefaultLanguageServerPathProvider;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 /**
  * This class holds the settings for the Vala plugin.
  * It is used to store and retrieve persistent data for the plugin.
- * Currently only the path to the Vala Language Server is stored.
  * <br/>
  * <a href="https://plugins.jetbrains.com/docs/intellij/settings-tutorial.html#the-appsettings-class">view plugin docs...</a>
  */
@@ -24,12 +22,19 @@ public final class PluginSettings implements PersistentStateComponent<PluginSett
 
     /**
      * This class holds the state of the plugin settings.
-     * It contains the path to the Vala Language Server.
+     * It contains the paths of the programs that the plugin runs, and what the editor shows.
      */
     public static class State {
-        private DefaultLanguageServerPathProvider defaultLanguageServerPathProvider = DefaultLanguageServerPathProvider.getInstance();
+        /** Path of the language server. Empty, or if there is none, the one that is found is used. */
         @NonNls
-        public String lspServerPath = defaultLanguageServerPathProvider.getCommandLineOSConfiguration();
+        public String lspServerPath = "";
+
+        /** Path of the wtk command. Empty for the one that is found. */
+        @NonNls
+        public String wtkPath = "";
+
+        /** Whether to leave out warnings about attributes that valac does not know, such as [Outlet]. */
+        public boolean hideUnknownAttributes = true;
 
         /** Whether Vala files get code folding regions (brace blocks, block comments, custom regions). */
         public boolean codeFoldingEnabled = true;

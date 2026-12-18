@@ -40,7 +40,7 @@ public class ValaNewMesonProjectStep extends AbstractNewProjectWizardStep {
                 try {
                     Module module = moduleManager.newModule(path, ValaModuleType.VALA_MODULE);
                     ValaProjectCreationUtil creationUtil = ValaProjectCreationUtil.getInstance();
-                    creationUtil.setupNewMesonProject(baseFile, project, module);
+                    creationUtil.setupNewProject(baseFile, project, module);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }

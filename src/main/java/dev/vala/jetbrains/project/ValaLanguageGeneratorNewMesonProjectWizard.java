@@ -10,7 +10,7 @@ import javax.swing.*;
 public class ValaLanguageGeneratorNewMesonProjectWizard implements LanguageGeneratorNewProjectWizard {
     @Override
     public @NotNull String getName() {
-        return "Vala [Meson]";
+        return "WTK";
     }
 
     @Override

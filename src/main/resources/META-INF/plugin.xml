@@ -1,7 +1,10 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
     <depends>com.redhat.devtools.lsp4ij</depends>
+    <!-- This plugin takes the place of the one it is based on. -->
+    <incompatible-with>com.tbusk.vala_plugin</incompatible-with>
 
     <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
         <server id="vala-server"
@@ -67,31 +70,20 @@
             parentId="tools"
             instance="dev.vala.jetbrains.settings.PluginSettingsConfigurable"
             id="dev.vala.jetbrains.settings.PluginSettingsConfigurable"
-            displayName="Vala Plugin Settings"/>
+            displayName="WTK"/>
 
         <lang.commenter language="Vala"
                         implementationClass="dev.vala.jetbrains.comment_out.ValaCommenter"/>
 
         <directoryProjectGenerator
-            implementation="dev.vala.jetbrains.project.ValaNonJavaEmptyProjectWizard"
-            id="VALA_EMPTY_NON_JAVA"
-            order="first"/>
-
-        <directoryProjectGenerator
             implementation="dev.vala.jetbrains.project.ValaNonJavaMesonProjectWizard"
             id="VALA_EMPTY_MESON_NON_JAVA"
-            order="after VALA_EMPTY_NON_JAVA"/>
-
-        <newProjectWizard.languageGenerator
-            implementation="dev.vala.jetbrains.project.ValaLanguageGeneratorNewProjectWizard"
-            id="VALA_EMPTY"
-            order="first"
-        />
+            order="first"/>
 
         <newProjectWizard.languageGenerator
             implementation="dev.vala.jetbrains.project.ValaLanguageGeneratorNewMesonProjectWizard"
             id="VALA_EMPTY_MESON"
-            order="after VALA_EMPTY"
+            order="first"
         />
 
         <fileIndentOptionsProvider
@@ -122,6 +114,15 @@
         <configurationType
             implementation="dev.vala.jetbrains.linter.ValaLintRunConfigurationType"/>
 
+        <configurationType
+            implementation="dev.vala.jetbrains.wtk.WtkRunConfigurationType"/>
+
+        <postStartupActivity
+            implementation="dev.vala.jetbrains.wtk.WtkProjectSetup"/>
+
+        <runConfigurationProducer
+            implementation="dev.vala.jetbrains.wtk.WtkRunConfigurationProducer"/>
+
     </extensions>
 
     <actions>
@@ -134,5 +135,48 @@
                           anchor="before"
                           relative-to-action="NewFile"/>
         </action>
+
+        <group id="Wtk.Menu" text="WTK" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <action id="Wtk.Open"
+                    class="dev.vala.jetbrains.wtk.WtkActions$Open"
+                    text="Open in Browser"
+                    description="Build the program and open its page in the browser"/>
+            <action id="Wtk.Run"
+                    class="dev.vala.jetbrains.wtk.WtkActions$Run"
+                    text="Run"
+                    description="Build the program and run it"/>
+            <action id="Wtk.RunNative"
+                    class="dev.vala.jetbrains.wtk.WtkActions$RunNative"
+                    text="Run Native"
+                    description="Build the native program and run it"/>
+            <action id="Wtk.Serve"
+                    class="dev.vala.jetbrains.wtk.WtkActions$Serve"
+                    text="Serve"
+                    description="Build the program and serve its page on port 8888"/>
+            <separator/>
+            <action id="Wtk.Build"
+                    class="dev.vala.jetbrains.wtk.WtkActions$Build"
+                    text="Build"
+                    description="Build the program for debugging"/>
+            <action id="Wtk.BuildNative"
+                    class="dev.vala.jetbrains.wtk.WtkActions$BuildNative"
+                    text="Build with Native"
+                    description="Also build a native program for debugging"/>
+            <action id="Wtk.BuildRelease"
+                    class="dev.vala.jetbrains.wtk.WtkActions$BuildRelease"
+                    text="Build Release"
+                    description="Build the program for release"/>
+            <action id="Wtk.BuildReleaseNative"
+                    class="dev.vala.jetbrains.wtk.WtkActions$BuildReleaseNative"
+                    text="Build Release with Native"
+                    description="Also build a native program for release"/>
+            <separator/>
+            <action id="Wtk.Clean"
+                    class="dev.vala.jetbrains.wtk.WtkActions$Clean"
+                    text="Clean"
+                    description="Remove the build directory"/>
+        </group>
     </actions>
 </idea-plugin>

@@ -28,7 +28,7 @@ public class PluginSettingsConfigurable implements Configurable {
      */
     @Override
     public @NlsContexts.ConfigurableName String getDisplayName() {
-        return "Vala Plugin Settings";
+        return "WTK";
     }
 
     /**
@@ -69,6 +69,8 @@ public class PluginSettingsConfigurable implements Configurable {
         PluginSettings.State state = Objects.requireNonNull(PluginSettings.getInstance().getState());
 
         return !state.lspServerPath.equals(settingsComponent.getLanguageServerPath())
+            || !state.wtkPath.equals(settingsComponent.getWtkPath())
+            || state.hideUnknownAttributes != settingsComponent.isHideUnknownAttributes()
             || state.codeFoldingEnabled != settingsComponent.isCodeFoldingEnabled();
     }
 
@@ -89,12 +91,15 @@ public class PluginSettingsConfigurable implements Configurable {
             ValaFoldingRefresher.refreshOpenEditors();
         }
 
-        // Only a language server path change needs the server reconfigured, which prompts for an IDE restart.
-        // Don't prompt when some other setting (such as code folding) is what changed.
-        String newServerPath = settingsComponent.getLanguageServerPath();
-        if (!newServerPath.equals(state.lspServerPath)) {
-            state.lspServerPath = newServerPath;
-            ValaLanguageServer.getInstance().updateCommandLineConfiguration(state.lspServerPath);
+        // The language server needs to start again for these, but not for other settings.
+        String serverPath = settingsComponent.getLanguageServerPath();
+        String wtkPath = settingsComponent.getWtkPath();
+        boolean hide = settingsComponent.isHideUnknownAttributes();
+        if (!serverPath.equals(state.lspServerPath) || !wtkPath.equals(state.wtkPath) || hide != state.hideUnknownAttributes) {
+            state.lspServerPath = serverPath;
+            state.wtkPath = wtkPath;
+            state.hideUnknownAttributes = hide;
+            ValaLanguageServer.restartAll();
         }
     }
 
@@ -108,6 +113,8 @@ public class PluginSettingsConfigurable implements Configurable {
         PluginSettings.State state = Objects.requireNonNull(PluginSettings.getInstance().getState());
 
         settingsComponent.setLanguageServerPath(state.lspServerPath);
+        settingsComponent.setWtkPath(state.wtkPath);
+        settingsComponent.setHideUnknownAttributes(state.hideUnknownAttributes);
         settingsComponent.setCodeFoldingEnabled(state.codeFoldingEnabled);
     }
 

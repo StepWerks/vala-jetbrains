@@ -23,7 +23,7 @@ public class ValaLanguageServerFactory implements LanguageServerFactory {
      */
     @Override
     public @NotNull StreamConnectionProvider createConnectionProvider(@NotNull Project project) {
-        return ValaLanguageServer.getInstance();
+        return new ValaLanguageServer(project);
     }
 
     /**
@@ -35,7 +35,7 @@ public class ValaLanguageServerFactory implements LanguageServerFactory {
      */
     @Override
     public @NotNull LanguageClientImpl createLanguageClient(@NotNull Project project) {
-        return LanguageServerFactory.super.createLanguageClient(project);
+        return new ValaLanguageClient(project);
     }
 
     /**

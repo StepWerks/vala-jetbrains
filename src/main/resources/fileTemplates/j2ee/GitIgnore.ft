@@ -1,11 +1,5 @@
-# Meson
 build/
-
-# CLang
+buildDir/
 .cache/
-
-# Jetbrains Editor
 .idea/
-
-# Misc
-*.env
+.DS_Store
